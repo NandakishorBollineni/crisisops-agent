@@ -1,0 +1,12 @@
+[
+{"name":"Nepal","date":"2015-04-25","magnitude":7.8,"depth_km":8.2,"source":"https://earthquake.usgs.gov/earthquakes/eventpage/us20002926","lat":28.231,"lon":84.731},
+{"name":"Turkey-Syria","date":"2023-02-06","magnitude":7.8,"depth_km":10,"source":"https://earthquake.usgs.gov/earthquakes/eventpage/us6000jllz","lat":37.226,"lon":37.014},
+{"name":"Taiwan","date":"2024-04-02","magnitude":7.4,"depth_km":40,"source":"https://earthquake.usgs.gov/earthquakes/eventpage/us7000m9g4","lat":23.836,"lon":121.598},
+{"name":"Nippes, Haiti","date":"2021-08-14","magnitude":7.2,"depth_km":10,"source":"https://earthquake.usgs.gov/earthquakes/eventpage/us6000f65h"},
+{"name":"Timor Leste","date":"2021-12-29","magnitude":7.3,"depth_km":165.5,"source":"https://earthquake.usgs.gov/earthquakes/browse/m7-world.php?year=2021"},
+{"name":"Flores Sea","date":"2021-12-14","magnitude":7.3,"depth_km":14.3,"source":"https://earthquake.usgs.gov/earthquakes/browse/m7-world.php?year=2021"},
+{"name":"Barranca, Peru","date":"2021-11-28","magnitude":7.5,"depth_km":126,"source":"https://earthquake.usgs.gov/earthquakes/browse/m7-world.php?year=2021"},
+{"name":"Vanuatu region","date":"2021-10-02","magnitude":7.3,"depth_km":527,"source":"https://earthquake.usgs.gov/earthquakes/browse/m7-world.php?year=2021"},
+{"name":"Acapulco, Mexico","date":"2021-09-08","magnitude":7,"depth_km":20,"source":"https://earthquake.usgs.gov/earthquakes/browse/m7-world.php?year=2021"},
+{"name":"South Sandwich Islands","date":"2021-08-12","magnitude":8.1,"depth_km":22.8,"source":"https://earthquake.usgs.gov/earthquakes/browse/m7-world.php?year=2021"}
+]
