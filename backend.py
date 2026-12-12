@@ -3,13 +3,38 @@ from pathlib import Path
 from typing import TypedDict, Annotated
 from operator import add
 from langgraph.graph import StateGraph, START, END
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request as WebRequest
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 import httpx
 
 ROOT = Path(__file__).parent
 EVENTS = json.loads((ROOT/'events.json').read_text(encoding='utf-8-sig'))
+
+DAILY_MODEL_LIMIT = int(os.getenv('DAILY_MODEL_LIMIT', '20'))
+_usage = {'day': '', 'counts': {}}
+
+def _today() -> str:
+    return time.strftime('%Y-%m-%d', time.gmtime())
+
+def _reset_if_new_day() -> None:
+    day = _today()
+    if _usage['day'] != day:
+        _usage['day'] = day
+        _usage['counts'] = {}
+
+def take_model_call(client_ip: str) -> bool:
+    """Count one model call for this visitor. False means the daily cap is reached."""
+    _reset_if_new_day()
+    used = _usage['counts'].get(client_ip, 0)
+    if used >= DAILY_MODEL_LIMIT:
+        return False
+    _usage['counts'][client_ip] = used + 1
+    return True
+
+def client_ip_of(request: WebRequest) -> str:
+    forwarded = (request.headers.get('x-forwarded-for') or '').split(',')[0].strip()
+    return forwarded or (request.client.host if request.client else 'unknown')
 class State(TypedDict, total=False):
     event: dict
     peers: list
@@ -17,6 +42,7 @@ class State(TypedDict, total=False):
     audit: dict
     report: str
     mode: str
+    allow_model: bool
 
 def retrieve(s):
     e=s['event']
@@ -38,7 +64,9 @@ def synthesis(s):
     report=f"Historical event: {e['name']}, {e['date']}, magnitude {e['magnitude']}, depth {e['depth_km']} km. Four specialist checks identify evidence gaps; no current resource availability or operational actions verified."
     mode='deterministic'
     key=os.getenv('GEMINI_API_KEY')
-    if key and s['audit']['citations_valid']:
+    if key and not s.get('allow_model', True):
+        mode='deterministic (model skipped for today: daily limit reached)'
+    elif key and s['audit']['citations_valid']:
         try:
             model=os.getenv('GEMINI_MODEL','gemini-2.5-flash-lite')
             payload={'contents':[{'parts':[{'text':'Summarize this historical earthquake evidence in concise neutral prose. Do not invent facts, issue operational instructions, or claim resource availability. Explicitly mention gaps. '+json.dumps({'event':e,'findings':s['findings']})}]}]}
@@ -72,8 +100,10 @@ def events(): return EVENTS
 @app.get('/api/health')
 def health(): return {'status':'ok','records':len(EVENTS),'llm_configured':bool(os.getenv('GEMINI_API_KEY'))}
 @app.post('/api/analyze')
-def analyze(req:Request):
+def analyze(req:Request, request: WebRequest):
     if req.event_index>=len(EVENTS): raise HTTPException(404,'Event not found')
+    allow_model=True
+    if os.getenv('GEMINI_API_KEY'): allow_model=take_model_call(client_ip_of(request))
     start=time.perf_counter()
-    result=workflow.invoke({'event':EVENTS[req.event_index],'findings':[]})
+    result=workflow.invoke({'event':EVENTS[req.event_index],'findings':[],'allow_model':allow_model})
     return {**result,'elapsed_ms':round((time.perf_counter()-start)*1000,2),'disclaimer':'Retrospective research only; not emergency response guidance.'}
