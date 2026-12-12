@@ -1,6 +1,8 @@
 # CrisisOps - Multi-agent historical disaster intelligence
 
-Research-only portfolio implementation of roadmap project #14. Ten real historical earthquake records from USGS ComCat, not simulated events. The compact dataset is a manually transcribed, curated snapshot of official records; fields not published in the selected sources remain unknown. No live hospital, weather, communications or supply data is represented.
+Four specialist agents read the same ten historical USGS earthquake records and report separately on hazard, medical, logistics and communications evidence. An audit step then checks that every finding traces to the record it cites, each specialist has to state what it could not find, and nothing is marked approved: every report leaves the pipeline in a human review state.
+
+The data is a manually transcribed snapshot of ten real USGS ComCat events, not simulated events. Fields not published in the selected sources remain unknown. No live hospital, weather, communications or supply data is represented.
 
 ## Architecture
 
